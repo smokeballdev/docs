@@ -197,5 +197,51 @@
       "facebook": "https://www.facebook.com/SmokeballUS/",
       "youtube": "https://www.youtube.com/c/SmokeballNews"
     }
-  }
+  },
+  "redirects": [
+    {
+      "source": "/docs/api-docs/dmo0am92cG",
+      "destination": "/docs/api-docs/vj4jovpoopdov-rate-limits"
+    },
+    {
+      "source": "/docs/platform-docs/dmEyMHc0MX",
+      "destination": "/docs/platform-docs/va20w41tid7py-get-started-overview"
+    },
+    {
+      "source": "/docs/api-docs/MnQyNmdjdX",
+      "destination": "/docs/api-docs/2t26gcuuqf1wk-authorization-code-grant"
+    },
+    {
+      "source": "/docs/api-docs/YzkxNmM2OD",
+      "destination": "/docs/api-docs/c916c683c136e-authentication-overview"
+    },
+    {
+      "source": "/docs/platform-docs/ODY3aGl2M2",
+      "destination": "/docs/platform-docs/867hiv3k5bt1u-build-app"
+    },
+    {
+      "source": "/docs/api-docs/cWY4M256Mn",
+      "destination": "/docs/api-docs/qf83nz2scopes-scopes"
+    },
+    {
+      "source": "/docs/platform-docs/N2k4OWowMT",
+      "destination": "/docs/platform-docs/7i89j012h456i-sharing-app"
+    },
+    {
+      "source": "/docs/api-docs/c916c683c136e-authentication",
+      "destination": "/docs/api-docs/c916c683c136e-authentication-overview"
+    },
+    {
+      "source": "/docs/platform-docs/publishing-app",
+      "destination": "/docs/platform-docs/5g67h890f234g-publishing-app"
+    },
+    {
+      "source": "/docs/platform-docs/partner-program",
+      "destination": "/docs/platform-docs/8j90k123i567j-partner-program"
+    },
+    {
+      "source": "/docs/api-docs/98439555e1d41-changelog",
+      "destination": "/docs/api-docs/98439555e1d41-release-notes"
+    }
+  ]
 }
