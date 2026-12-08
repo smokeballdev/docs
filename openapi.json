@@ -23234,6 +23234,18 @@
             "nullable": true,
             "example": "PRT"
           },
+          "utbmsActivityCode": {
+            "type": "string",
+            "description": "The UTBMS activity code associated to the fee.",
+            "nullable": true,
+            "example": "A101"
+          },
+          "utbmsTaskCode": {
+            "type": "string",
+            "description": "The UTBMS task code associated to the fee.",
+            "nullable": true,
+            "example": "L110"
+          },
           "feeType": {
             "allOf": [
               {
