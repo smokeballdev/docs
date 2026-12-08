@@ -4930,7 +4930,7 @@
             }
           },
           "404": {
-            "description": "When the file exists but has no uploaded version yet.",
+            "description": "When the file exists but has no uploaded version yet, or its current version has not finished uploading.",
             "content": {
               "application/json": {
                 "schema": {
@@ -16518,6 +16518,46 @@
           },
           "404": {
             "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/webhooks/{id}/health": {
+      "get": {
+        "tags": ["Webhooks"],
+        "summary": "Get the delivery health of a webhook subscription",
+        "description": "Returns the delivery health of the webhook subscription. Subscriptions that have\r\nnever been tracked are reported as Active.",
+        "operationId": "GetSubscriptionHealth",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "When request is successful. Returns the webhook subscription delivery health.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookSubscriptionHealth"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "When an unsupported request is made.",
             "content": {
               "application/json": {
                 "schema": {
@@ -28602,7 +28642,7 @@
             "items": {
               "type": "string"
             },
-            "description": "List of associated representative contact ids.",
+            "description": "List of associated representative contact ids.\r\nWhen saving, the representatives sent here and in Representatives replace the stored ones (an empty list removes them all).\r\nOmit both to keep the stored representatives.",
             "nullable": true,
             "example": ["776e778f-83df-454a-b344-768a862a7e67"]
           },
@@ -28611,7 +28651,7 @@
             "items": {
               "$ref": "#/components/schemas/RepresentativeDto"
             },
-            "description": "List of associated representatives, each with the capacity they act in.",
+            "description": "List of associated representatives, each with the capacity they act in.\r\nWhen saving, the representatives sent here and in RepresentativeIds replace the stored ones (an empty list removes them all).\r\nOmit both to keep the stored representatives.",
             "nullable": true
           },
           "isMatterItemRequired": {
@@ -28786,7 +28826,7 @@
             "items": {
               "type": "string"
             },
-            "description": "List of associated representative contact ids.",
+            "description": "List of associated representative contact ids.\r\nWhen saving, the representatives sent here and in Representatives replace the stored ones (an empty list removes them all).\r\nOmit both to keep the stored representatives.",
             "nullable": true,
             "example": ["776e778f-83df-454a-b344-768a862a7e67"]
           },
@@ -28795,7 +28835,7 @@
             "items": {
               "$ref": "#/components/schemas/RepresentativeDto"
             },
-            "description": "List of associated representatives, each with the capacity they act in.",
+            "description": "List of associated representatives, each with the capacity they act in.\r\nWhen saving, the representatives sent here and in RepresentativeIds replace the stored ones (an empty list removes them all).\r\nOmit both to keep the stored representatives.",
             "nullable": true
           },
           "isMatterItemRequired": {
@@ -34404,6 +34444,37 @@
         },
         "additionalProperties": false
       },
+      "SubscriptionDisabledReason": {
+        "enum": [0, 1],
+        "type": "integer",
+        "description": "Valid values for ItOps.Webhooks.Entities.Subscription.DisabledReason.",
+        "format": "int32"
+      },
+      "WebhookHourlyDeliveryStats": {
+        "type": "object",
+        "properties": {
+          "hourUtc": {
+            "type": "string",
+            "description": "Start of the hour this bucket covers, UTC.",
+            "format": "date-time",
+            "example": "2026-06-01T14:00:00Z"
+          },
+          "successCount": {
+            "type": "integer",
+            "description": "Number of successful deliveries attempted in this hour.",
+            "format": "int32",
+            "example": 12
+          },
+          "failureCount": {
+            "type": "integer",
+            "description": "Number of failed deliveries attempted in this hour.",
+            "format": "int32",
+            "example": 3
+          }
+        },
+        "additionalProperties": false,
+        "description": "Delivery counts for a single UTC hour of the rolling statistics window."
+      },
       "WebhookSubscription": {
         "type": "object",
         "properties": {
@@ -34459,6 +34530,27 @@
             "nullable": true,
             "example": "http://yourdomain.com/notify"
           },
+          "disabled": {
+            "type": "boolean",
+            "description": "Whether the subscription is disabled. A disabled subscription receives no notifications.",
+            "example": false
+          },
+          "disabledReason": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SubscriptionDisabledReason"
+              }
+            ],
+            "description": "Why the subscription was disabled: Manual, or DeliveryFailures when it was automatically\r\ndisabled after continuous delivery failure. Null while enabled, and on subscriptions\r\ndisabled before the reason was recorded.",
+            "nullable": true
+          },
+          "disabledAtUtc": {
+            "type": "string",
+            "description": "When the subscription was disabled. Null while enabled, and on subscriptions disabled\r\nbefore the time was recorded.",
+            "format": "date-time",
+            "nullable": true,
+            "example": "2022-04-23T14:00:00Z"
+          },
           "createdDateUtc": {
             "type": "string",
             "description": "The webhook subscription creation date.",
@@ -34509,6 +34601,116 @@
             "description": "The uri to notify when an event has occurred.",
             "nullable": true,
             "example": "http://yourdomain.com/notify"
+          }
+        },
+        "additionalProperties": false
+      },
+      "WebhookSubscriptionHealth": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "nullable": true
+          },
+          "href": {
+            "type": "string",
+            "nullable": true
+          },
+          "relation": {
+            "type": "string",
+            "nullable": true
+          },
+          "method": {
+            "type": "string",
+            "default": "GET",
+            "nullable": true
+          },
+          "self": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Link"
+              }
+            ],
+            "nullable": true
+          },
+          "state": {
+            "type": "string",
+            "description": "Valid values for ItOps.Webhooks.Entities.SubscriptionHealth.State.",
+            "example": "Active"
+          },
+          "consecutiveFailureCount": {
+            "type": "integer",
+            "description": "Number of consecutive failed deliveries since the last successful delivery.",
+            "format": "int32",
+            "example": 0
+          },
+          "firstFailedAtUtc": {
+            "type": "string",
+            "description": "When the current run of continuous failures started. Null while healthy.",
+            "format": "date-time",
+            "nullable": true,
+            "example": "2026-06-01T14:00:00Z"
+          },
+          "lastFailureAtUtc": {
+            "type": "string",
+            "description": "When the most recent failed delivery was attempted.",
+            "format": "date-time",
+            "nullable": true,
+            "example": "2026-06-01T14:00:00Z"
+          },
+          "lastSuccessAtUtc": {
+            "type": "string",
+            "description": "When the most recent successful delivery was attempted.",
+            "format": "date-time",
+            "nullable": true,
+            "example": "2026-06-01T14:00:00Z"
+          },
+          "lastWarnedAtUtc": {
+            "type": "string",
+            "description": "When the most recent failure warning was sent.",
+            "format": "date-time",
+            "nullable": true,
+            "example": "2026-06-01T15:00:00Z"
+          },
+          "lastResponseStatus": {
+            "type": "integer",
+            "description": "HTTP status code of the most recent delivery attempt. Null when there was no\r\nHTTP response (timeout or connection error).",
+            "format": "int32",
+            "nullable": true,
+            "example": 500
+          },
+          "successRate": {
+            "type": "number",
+            "description": "Fraction of deliveries in the rolling statistics window that succeeded (0..1).\r\nNull when there were no deliveries in the window - an idle subscription is not\r\nreported as 0% or 100%.",
+            "format": "double",
+            "nullable": true,
+            "example": 0.95
+          },
+          "successCount": {
+            "type": "integer",
+            "description": "Number of successful deliveries in the rolling statistics window.",
+            "format": "int32",
+            "example": 19
+          },
+          "failureCount": {
+            "type": "integer",
+            "description": "Number of failed deliveries in the rolling statistics window.",
+            "format": "int32",
+            "example": 1
+          },
+          "statsWindowHours": {
+            "type": "integer",
+            "description": "Length of the rolling statistics window, in hours.",
+            "format": "int32",
+            "example": 168
+          },
+          "hourlyStats": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WebhookHourlyDeliveryStats"
+            },
+            "description": "Hourly delivery counts inside the rolling statistics window, sorted ascending\r\nby hour. Hours with no deliveries are omitted.",
+            "nullable": true
           }
         },
         "additionalProperties": false
