@@ -34635,7 +34635,7 @@
           },
           "state": {
             "type": "string",
-            "description": "Valid values for ItOps.Webhooks.Entities.SubscriptionHealth.State.",
+            "description": "Current delivery health state of the subscription: Active, Warning or Disabled.",
             "example": "Active"
           },
           "consecutiveFailureCount": {
