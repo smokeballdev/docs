@@ -252,7 +252,7 @@ If you initiate a change to a resource via the API you will more than likely rec
 5. This triggers you to call the Smokabll API to update the corresponding resource
 6. and so on....
 
-To avoid this scenario it is recommended that you set the `RequestId` header with all of you API requests. If supplied, this header will always be returned in your API responses as well as all webhook events that were triggered from your original request. This allows you to filter or ignore webhook events that were initiaited by your changes.
+To avoid this scenario it is recommended that you set the `RequestId` header with all of your API requests. If supplied, this header will always be returned in your API responses as well as all webhook events that were triggered from your original request. This allows you to filter or ignore webhook events that were initiated by your changes.
 
 ### Error Handling
 
@@ -285,7 +285,7 @@ The `Signature` hash is calculated using these three bits of information:
 2. The `RequestId` header
 3. Your `ClientId` that you use to authenticate with the API
 
-These three parameters need to be concatenated into a single string, seperated by a `|` and can then be used to create the hash. 
+These three parameters need to be concatenated into a single string, separated by a `|` and can then be used to create the hash. 
 For example:
 
 <CodeGroup>

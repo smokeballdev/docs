@@ -4930,7 +4930,7 @@
             }
           },
           "404": {
-            "description": "When the file exists but has no uploaded version yet.",
+            "description": "When the file exists but has no uploaded version yet, or its current version has not finished uploading.",
             "content": {
               "application/json": {
                 "schema": {
@@ -8587,7 +8587,7 @@
       "put": {
         "tags": ["Matters"],
         "summary": "Update a matter",
-        "description": "Updates a specified matter.\r\n            \r\nThe following actions are currently not supported:\r\n            \r\n- `clientIds` cannot be modified\r\n            \r\n- `otherSideIds` cannot be modified\r\n\r\n-  `Matter` cannot be converted back to `Lead`",
+        "description": "Updates a specified matter.\r\n            \r\n`clientIds` and `otherSideIds` replace the matter's clients and other sides when they differ from the current ones.\r\nLeave them out, send them empty, or send the current ids, to keep the clients and other sides as they are.\r\n            \r\nThe following actions are currently not supported:\r\n            \r\n- `clientIds` and `otherSideIds` cannot be changed in the same request that changes `matterTypeId` or `clientRole`, or converts a `Lead` to a `Matter`\r\n            \r\n- `items` cannot be updated, use the PATCH endpoint\r\n            \r\n-  `Matter` cannot be converted back to `Lead`",
         "operationId": "UpdateMatter",
         "parameters": [
           {
@@ -16529,6 +16529,46 @@
         }
       }
     },
+    "/webhooks/{id}/health": {
+      "get": {
+        "tags": ["Webhooks"],
+        "summary": "Get the delivery health of a webhook subscription",
+        "description": "Returns the delivery health of the webhook subscription. Subscriptions that have\r\nnever been tracked are reported as Active.",
+        "operationId": "GetSubscriptionHealth",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "When request is successful. Returns the webhook subscription delivery health.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookSubscriptionHealth"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "When an unsupported request is made.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/webhooks/{id}/notify": {
       "post": {
         "tags": ["Webhooks"],
@@ -17983,7 +18023,7 @@
                 "$ref": "#/components/schemas/BillingTypeEnum"
               }
             ],
-            "description": "The billing type.\r\n\r\nPossible values: None = 0, Fixed Fee = 1, Fixed Fee per Appearance = 2, Time Based = 3, Contingency Dollars = 4, Contingency Percent = 5, Not Billable = 6",
+            "description": "The billing type.\r\n\r\nPossible values: \r\nNone = 0, \r\nFixed Fee = 1, \r\nFixed Fee per Appearance = 2, \r\nTime Based = 3, \r\nContingency Dollars = 4, \r\nContingency Percent = 5, \r\nNot Billable = 6,\r\nConditionalFeeAgreement = 7",
             "example": 1
           },
           "amount": {
@@ -23234,6 +23274,18 @@
             "nullable": true,
             "example": "PRT"
           },
+          "utbmsActivityCode": {
+            "type": "string",
+            "description": "The UTBMS activity code associated to the fee.",
+            "nullable": true,
+            "example": "A101"
+          },
+          "utbmsTaskCode": {
+            "type": "string",
+            "description": "The UTBMS task code associated to the fee.",
+            "nullable": true,
+            "example": "L110"
+          },
           "feeType": {
             "allOf": [
               {
@@ -23685,7 +23737,7 @@
             "items": {
               "type": "string"
             },
-            "description": "The optional add-ons the firm is subscribed to. Must be specified with an accompanying productId.\r\n\r\nThe supported add-ons are listed below, the identifier (listed in brackets) must be used.\r\n\r\n* Intake (ADD001)\r\n\r\n* AutoTime (ADD003)\r\n\r\n* FamilyPro (ADD004)\r\n\r\n* Api (ADD005)\r\n\r\n* Workflows (ADD006)\r\n\r\n* PowerBI (ADD007)\r\n\r\n* Archie (ADD008)\r\n\r\n* SSO (ADD010)\r\n\r\n* PracticeEvolve (ADD011)\r\n\r\n* CustomReporting (ADD012)\r\n\r\nPossible values: ADD001, ADD003, ADD004, ADD005, ADD006, ADD007, ADD008, ADD010, ADD011, ADD012",
+            "description": "The optional add-ons the firm is subscribed to. Must be specified with an accompanying productId.\r\n\r\nThe supported add-ons are listed below, the identifier (listed in brackets) must be used.\r\n\r\n* Intake (ADD001)\r\n\r\n* AutoTime (ADD003)\r\n\r\n* FamilyPro (ADD004)\r\n\r\n* Api (ADD005)\r\n\r\n* Workflows (ADD006)\r\n\r\n* PowerBI (ADD007)\r\n\r\n* Archie (ADD008)\r\n\r\n* SSO (ADD010)\r\n\r\n* PracticeEvolve (ADD011)\r\n\r\n* CustomReporting (ADD012)\r\n\r\n* PI Pro (ADD013)\r\n\r\n* SMS (ADD014)\r\n\r\nPossible values: ADD001, ADD003, ADD004, ADD005, ADD006, ADD007, ADD008, ADD010, ADD011, ADD012, ADD013, ADD014",
             "nullable": true,
             "example": ["ADD001", "ADD003"]
           },
@@ -25659,7 +25711,7 @@
           },
           "provider": {
             "type": "string",
-            "description": "Where the login is created: Default (when omitted) or Auth0.",
+            "description": "Where the login is created: Default (when omitted), Auth0 or Cognito (temporary, removed once Cognito is retired).",
             "example": "Auth0"
           },
           "mfaEnrollmentGraceDays": {
@@ -25912,7 +25964,7 @@
         "properties": {
           "provider": {
             "type": "string",
-            "description": "Where the user is created: Default or Auth0.\r\n            \r\nWhen omitted: Default.",
+            "description": "Where the user is created: Default, Auth0 or Cognito. Cognito is temporary and will be\r\nremoved once Cognito is retired.\r\n            \r\nWhen omitted: Default.",
             "example": "Auth0"
           },
           "email": {
@@ -28103,6 +28155,14 @@
             "description": "Description for the matter item.\r\n            \r\nOnly applicable for 'role' matter items.",
             "nullable": true
           },
+          "representatives": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RepresentativeDto"
+            },
+            "description": "Representatives of the associated contact, each with the capacity they act in.\r\n            \r\nWhen provided, replaces the matter item's representatives (an empty list removes them all).\r\nWhen omitted, the matter item keeps its representatives.\r\n            \r\nOnly applicable for 'role' matter items.",
+            "nullable": true
+          },
           "subItems": {
             "type": "object",
             "additionalProperties": {
@@ -28548,7 +28608,7 @@
           "representatives": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/Link"
+              "$ref": "#/components/schemas/RepresentativeLink"
             },
             "description": "List of hypermedia links of the associated representatives.",
             "nullable": true
@@ -28582,13 +28642,68 @@
             "items": {
               "type": "string"
             },
-            "description": "List of associated representative contact ids.",
+            "description": "List of associated representative contact ids.\r\nWhen saving, the representatives sent here and in Representatives replace the stored ones (an empty list removes them all).\r\nOmit both to keep the stored representatives.",
             "nullable": true,
             "example": ["776e778f-83df-454a-b344-768a862a7e67"]
+          },
+          "representatives": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RepresentativeDto"
+            },
+            "description": "List of associated representatives, each with the capacity they act in.\r\nWhen saving, the representatives sent here and in RepresentativeIds replace the stored ones (an empty list removes them all).\r\nOmit both to keep the stored representatives.",
+            "nullable": true
           },
           "isMatterItemRequired": {
             "type": "boolean",
             "description": "Boolean flag indicating if a matter item is required."
+          }
+        },
+        "additionalProperties": false
+      },
+      "RepresentativeDto": {
+        "type": "object",
+        "properties": {
+          "contactId": {
+            "type": "string",
+            "description": "Unique identifier of the representative's contact (a person or an organisation).",
+            "nullable": true,
+            "example": "776e778f-83df-454a-b344-768a862a7e67"
+          },
+          "capacity": {
+            "type": "string",
+            "description": "The capacity the representative acts in. Null keeps the stored capacity and an empty value clears it.",
+            "nullable": true,
+            "example": "Trustee"
+          }
+        },
+        "additionalProperties": false
+      },
+      "RepresentativeLink": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "nullable": true
+          },
+          "href": {
+            "type": "string",
+            "nullable": true
+          },
+          "relation": {
+            "type": "string",
+            "nullable": true
+          },
+          "method": {
+            "type": "string",
+            "default": "GET",
+            "nullable": true
+          },
+          "capacity": {
+            "type": "string",
+            "description": "The capacity the representative acts in.",
+            "nullable": true,
+            "example": "Trustee"
           }
         },
         "additionalProperties": false
@@ -28653,7 +28768,7 @@
           "representatives": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/Link"
+              "$ref": "#/components/schemas/RepresentativeLink"
             },
             "description": "List of hypermedia links of the associated representatives.",
             "nullable": true
@@ -28711,9 +28826,17 @@
             "items": {
               "type": "string"
             },
-            "description": "List of associated representative contact ids.",
+            "description": "List of associated representative contact ids.\r\nWhen saving, the representatives sent here and in Representatives replace the stored ones (an empty list removes them all).\r\nOmit both to keep the stored representatives.",
             "nullable": true,
             "example": ["776e778f-83df-454a-b344-768a862a7e67"]
+          },
+          "representatives": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RepresentativeDto"
+            },
+            "description": "List of associated representatives, each with the capacity they act in.\r\nWhen saving, the representatives sent here and in RepresentativeIds replace the stored ones (an empty list removes them all).\r\nOmit both to keep the stored representatives.",
+            "nullable": true
           },
           "isMatterItemRequired": {
             "type": "boolean",
@@ -29562,7 +29685,7 @@
                 "$ref": "#/components/schemas/PluginType"
               }
             ],
-            "description": "The type of component the plugin should render."
+            "description": "The type of component the plugin should represent."
           },
           "version": {
             "allOf": [
@@ -29681,7 +29804,7 @@
                 "$ref": "#/components/schemas/PluginType"
               }
             ],
-            "description": "The type of component the plugin should render."
+            "description": "The type of component the plugin should represent."
           },
           "version": {
             "allOf": [
@@ -34321,6 +34444,37 @@
         },
         "additionalProperties": false
       },
+      "SubscriptionDisabledReason": {
+        "enum": [0, 1],
+        "type": "integer",
+        "description": "Valid values for ItOps.Webhooks.Entities.Subscription.DisabledReason.",
+        "format": "int32"
+      },
+      "WebhookHourlyDeliveryStats": {
+        "type": "object",
+        "properties": {
+          "hourUtc": {
+            "type": "string",
+            "description": "Start of the hour this bucket covers, UTC.",
+            "format": "date-time",
+            "example": "2026-06-01T14:00:00Z"
+          },
+          "successCount": {
+            "type": "integer",
+            "description": "Number of successful deliveries attempted in this hour.",
+            "format": "int32",
+            "example": 12
+          },
+          "failureCount": {
+            "type": "integer",
+            "description": "Number of failed deliveries attempted in this hour.",
+            "format": "int32",
+            "example": 3
+          }
+        },
+        "additionalProperties": false,
+        "description": "Delivery counts for a single UTC hour of the rolling statistics window."
+      },
       "WebhookSubscription": {
         "type": "object",
         "properties": {
@@ -34376,6 +34530,27 @@
             "nullable": true,
             "example": "http://yourdomain.com/notify"
           },
+          "disabled": {
+            "type": "boolean",
+            "description": "Whether the subscription is disabled. A disabled subscription receives no notifications.",
+            "example": false
+          },
+          "disabledReason": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SubscriptionDisabledReason"
+              }
+            ],
+            "description": "Why the subscription was disabled: Manual, or DeliveryFailures when it was automatically\r\ndisabled after continuous delivery failure. Null while enabled, and on subscriptions\r\ndisabled before the reason was recorded.",
+            "nullable": true
+          },
+          "disabledAtUtc": {
+            "type": "string",
+            "description": "When the subscription was disabled. Null while enabled, and on subscriptions disabled\r\nbefore the time was recorded.",
+            "format": "date-time",
+            "nullable": true,
+            "example": "2022-04-23T14:00:00Z"
+          },
           "createdDateUtc": {
             "type": "string",
             "description": "The webhook subscription creation date.",
@@ -34426,6 +34601,116 @@
             "description": "The uri to notify when an event has occurred.",
             "nullable": true,
             "example": "http://yourdomain.com/notify"
+          }
+        },
+        "additionalProperties": false
+      },
+      "WebhookSubscriptionHealth": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "nullable": true
+          },
+          "href": {
+            "type": "string",
+            "nullable": true
+          },
+          "relation": {
+            "type": "string",
+            "nullable": true
+          },
+          "method": {
+            "type": "string",
+            "default": "GET",
+            "nullable": true
+          },
+          "self": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Link"
+              }
+            ],
+            "nullable": true
+          },
+          "state": {
+            "type": "string",
+            "description": "Current delivery health state of the subscription: Active, Warning or Disabled.",
+            "example": "Active"
+          },
+          "consecutiveFailureCount": {
+            "type": "integer",
+            "description": "Number of consecutive failed deliveries since the last successful delivery.",
+            "format": "int32",
+            "example": 0
+          },
+          "firstFailedAtUtc": {
+            "type": "string",
+            "description": "When the current run of continuous failures started. Null while healthy.",
+            "format": "date-time",
+            "nullable": true,
+            "example": "2026-06-01T14:00:00Z"
+          },
+          "lastFailureAtUtc": {
+            "type": "string",
+            "description": "When the most recent failed delivery was attempted.",
+            "format": "date-time",
+            "nullable": true,
+            "example": "2026-06-01T14:00:00Z"
+          },
+          "lastSuccessAtUtc": {
+            "type": "string",
+            "description": "When the most recent successful delivery was attempted.",
+            "format": "date-time",
+            "nullable": true,
+            "example": "2026-06-01T14:00:00Z"
+          },
+          "lastWarnedAtUtc": {
+            "type": "string",
+            "description": "When the most recent failure warning was sent.",
+            "format": "date-time",
+            "nullable": true,
+            "example": "2026-06-01T15:00:00Z"
+          },
+          "lastResponseStatus": {
+            "type": "integer",
+            "description": "HTTP status code of the most recent delivery attempt. Null when there was no\r\nHTTP response (timeout or connection error).",
+            "format": "int32",
+            "nullable": true,
+            "example": 500
+          },
+          "successRate": {
+            "type": "number",
+            "description": "Fraction of deliveries in the rolling statistics window that succeeded (0..1).\r\nNull when there were no deliveries in the window - an idle subscription is not\r\nreported as 0% or 100%.",
+            "format": "double",
+            "nullable": true,
+            "example": 0.95
+          },
+          "successCount": {
+            "type": "integer",
+            "description": "Number of successful deliveries in the rolling statistics window.",
+            "format": "int32",
+            "example": 19
+          },
+          "failureCount": {
+            "type": "integer",
+            "description": "Number of failed deliveries in the rolling statistics window.",
+            "format": "int32",
+            "example": 1
+          },
+          "statsWindowHours": {
+            "type": "integer",
+            "description": "Length of the rolling statistics window, in hours.",
+            "format": "int32",
+            "example": 168
+          },
+          "hourlyStats": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WebhookHourlyDeliveryStats"
+            },
+            "description": "Hourly delivery counts inside the rolling statistics window, sorted ascending\r\nby hour. Hours with no deliveries are omitted.",
+            "nullable": true
           }
         },
         "additionalProperties": false
