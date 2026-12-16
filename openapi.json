@@ -21099,11 +21099,11 @@
             "example": "Trustee"
           },
           "trusteeType": {
-            "enum": ["Trustee", "Successor Trustee", "Original Trustee"],
+            "enum": ["Initial Trustee", "Successor Trustee", "Trustee"],
             "type": "string",
-            "description": "The kind of trustee, when Role is 'Trustee'. Allowed values depend on the region.\r\n            \r\nPossible values for AU: 'Trustee', 'Successor Trustee', 'Original Trustee'",
+            "description": "The kind of trustee, when Role is 'Trustee'. Allowed values depend on the region.\r\n            \r\nPossible values for AU: 'Initial Trustee', 'Successor Trustee', 'Trustee'",
             "nullable": true,
-            "example": "Original Trustee"
+            "example": "Initial Trustee"
           }
         },
         "additionalProperties": false,
@@ -21126,11 +21126,11 @@
             "example": "Trustee"
           },
           "trusteeType": {
-            "enum": ["Trustee", "Successor Trustee", "Original Trustee"],
+            "enum": ["Initial Trustee", "Successor Trustee", "Trustee"],
             "type": "string",
-            "description": "The kind of trustee. Only allowed when Role is 'Trustee'. Allowed values depend on the region.\r\n            \r\nPossible values for AU: 'Trustee', 'Successor Trustee', 'Original Trustee'",
+            "description": "The kind of trustee. Only allowed when Role is 'Trustee'. Allowed values depend on the region.\r\n            \r\nPossible values for AU: 'Initial Trustee', 'Successor Trustee', 'Trustee'",
             "nullable": true,
-            "example": "Original Trustee"
+            "example": "Initial Trustee"
           }
         },
         "additionalProperties": false,
